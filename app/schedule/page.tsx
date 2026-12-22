@@ -39,7 +39,7 @@ export default function SchedulePage() {
         {tab === "month" && <MonthGrid events={seed.events} today={today} />}
         {tab === "list" && <EventList events={seed.events} today={today} />}
 
-        <p className="footer-note">Sample data only. Every date is generated relative to today.</p>
+        <p className="footer-note">Sample data only.</p>
       </div>
     </main>
   );
