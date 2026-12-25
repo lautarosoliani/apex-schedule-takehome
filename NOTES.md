@@ -9,6 +9,12 @@
 - **Weekend bug:** List now shares `startOfWeek` with Week and Month, rather than
   patching its own copy, so the views can't drift apart again.
 - **Past weeks are hidden in List;** they used to show up under "Later".
+- **Overdue milestones stay in the lookahead,** first and flagged. The brief only
+  covers the next 90 days, but late work is what a site manager can least afford
+  to miss.
+- **"Next 21 days" is today plus 20,** not three full weeks, so the first and last
+  week can be partial.
+- **Days with no work are skipped,** except today, which always shows.
 
 ## Would ask you
 
