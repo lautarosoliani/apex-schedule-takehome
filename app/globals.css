@@ -32,10 +32,18 @@ body {
   font-size: 13px;
 }
 
+.tabs-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-top: 8px;
+  padding: 8px 24px;
+  background: var(--ground);
+}
+
 .tabs {
   display: flex;
   gap: 4px;
-  margin: 16px 24px 0;
   padding: 4px;
   background: var(--card);
   border: 1px solid var(--hairline);
@@ -60,7 +68,7 @@ body {
 }
 
 .page {
-  padding: 20px 24px 48px;
+  padding: 12px 24px 48px;
 }
 
 .card {
@@ -117,11 +125,93 @@ body {
   font-size: 12.5px;
 }
 
+.event-meta span + span::before {
+  content: " · ";
+}
+
 .row .when {
   min-width: 92px;
   color: var(--ink-soft);
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
+}
+
+.lookahead .card {
+  margin-bottom: 20px;
+}
+
+.lookahead .day {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--hairline);
+  scroll-margin-top: 116px; /* clears the sticky tabs and the week heading */
+}
+
+.lookahead .day:first-of-type {
+  border-top: 0;
+}
+
+.lookahead .day.today {
+  margin: 0 -8px;
+  padding: 8px;
+  border-top: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+
+.lookahead .day.today + .day {
+  border-top: 0;
+}
+
+.lookahead .day .when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 92px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lookahead .day.today .when {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.lookahead .ev {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  padding: 2px 0;
+}
+
+.lookahead .ev .title {
+  font-weight: 500;
+}
+
+.lookahead .day .meta {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+.lookahead .conflicts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0 0 12px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 13px;
+}
+
+.lookahead .conflicts a {
+  color: inherit;
 }
 
 .week-grid {
@@ -168,7 +258,7 @@ body {
 
 .month-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
 }
 
@@ -209,6 +299,13 @@ body {
   white-space: nowrap;
 }
 
+/* Phones only: titles don't fit in the cells, so dots plus a day panel replace them. */
+.month-grid .cell .dots,
+.month-grid .cell .pick,
+.month-day {
+  display: none;
+}
+
 .month-nav {
   display: flex;
   align-items: center;
@@ -237,10 +334,55 @@ body {
 
 @media (max-width: 700px) {
   .page,
-  .tabs,
+  .tabs-bar,
   .app-header {
     padding-left: 12px;
     padding-right: 12px;
+  }
+
+  .tabs {
+    width: auto;
+  }
+
+  .tabs button {
+    flex: 1;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  /* Next to a date column; the Month day panel is wide enough for one line. */
+  .when ~ .event-meta span,
+  .ev .event-meta span {
+    display: block;
+  }
+
+  .when ~ .event-meta span + span::before,
+  .ev .event-meta span + span::before {
+    content: none;
+  }
+
+  .lookahead .ev {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* Date on the left; title on its own line, details below it. */
+  .row {
+    display: grid;
+    grid-template-columns: 92px auto 1fr;
+    row-gap: 2px;
+  }
+
+  .row .title {
+    grid-column: 2 / -1;
+  }
+
+  .row .meta {
+    grid-column: 2;
+  }
+
+  .row .chip {
+    justify-self: start;
   }
 
   .week-grid {
@@ -251,7 +393,59 @@ body {
     min-height: 0;
   }
 
+  .month-grid .cell .ev {
+    display: none;
+  }
+
   .month-grid .cell {
-    min-height: 56px;
+    position: relative;
+    min-height: 44px;
+  }
+
+  .month-grid .cell.selected {
+    background: var(--accent-soft);
+  }
+
+  .month-grid .cell.selected .dom {
+    color: var(--accent);
+  }
+
+  .month-grid .cell .dots {
+    display: flex;
+    gap: 3px;
+  }
+
+  .month-grid .cell .dots i {
+    width: 5px;
+    height: 5px;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+  }
+
+  /* Covers the whole cell, so all of it is tappable. */
+  .month-grid .cell .pick {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .month-day {
+    display: block;
+    margin-top: 12px;
+  }
+
+  .month-day .row {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .month-day .meta {
+    color: var(--ink-soft);
+    font-size: 12.5px;
   }
 }

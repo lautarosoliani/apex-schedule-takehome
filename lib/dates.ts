@@ -38,6 +38,21 @@ export function fmtDay(iso: DayISO): string {
   return `${DOW[dow]} ${d} ${MONTHS[m - 1]}`;
 }
 
+/** Whole calendar days from one date to another; negative when `to` is earlier. */
+export function daysBetween(from: DayISO, to: DayISO): number {
+  // Date-only strings parse as UTC, so daylight saving can't add or drop a day.
+  return (Date.parse(to) - Date.parse(from)) / 86_400_000;
+}
+
+/** Distance from today to a due date: "Today", "in 21 days", "3 days overdue". */
+export function fmtDue(due: DayISO, today: DayISO): string {
+  const days = daysBetween(today, due);
+  if (days === 0) return "Today";
+  if (days === 1) return "Tomorrow";
+  if (days > 1) return `in ${days} days`;
+  return days === -1 ? "1 day overdue" : `${-days} days overdue`;
+}
+
 /** "01:00" -> "1:00 AM", for timed event chips. */
 export function fmtTime(hhmm: string): string {
   const [h, min] = hhmm.split(":").map(Number);
