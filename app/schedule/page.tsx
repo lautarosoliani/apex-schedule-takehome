@@ -2,20 +2,22 @@
 
 import { useMemo, useState } from "react";
 import { makeSeed } from "../../data/seed";
+import { Lookahead } from "../../components/Lookahead";
 import { WeekGrid } from "../../components/WeekGrid";
 import { MonthGrid } from "../../components/MonthGrid";
 import { EventList } from "../../components/EventList";
 
-type Tab = "week" | "month" | "list";
+type Tab = "lookahead" | "week" | "month" | "list";
 
 const TABS: { id: Tab; label: string }[] = [
+  { id: "lookahead", label: "Lookahead" },
   { id: "week", label: "Week" },
   { id: "month", label: "Month" },
   { id: "list", label: "List" },
 ];
 
 export default function SchedulePage() {
-  const [tab, setTab] = useState<Tab>("week");
+  const [tab, setTab] = useState<Tab>("lookahead");
   const today = useMemo(() => new Date(), []);
   const seed = useMemo(() => makeSeed(today), [today]);
 
@@ -35,6 +37,7 @@ export default function SchedulePage() {
       </nav>
 
       <div className="page">
+        {tab === "lookahead" && <Lookahead milestones={seed.milestones} today={today} />}
         {tab === "week" && <WeekGrid events={seed.events} today={today} />}
         {tab === "month" && <MonthGrid events={seed.events} today={today} />}
         {tab === "list" && <EventList events={seed.events} today={today} />}
