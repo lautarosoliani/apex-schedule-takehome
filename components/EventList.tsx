@@ -1,6 +1,7 @@
 import { SEvent } from "../data/seed";
-import { fmtDay, fmtTime } from "../lib/dates";
+import { fmtDay } from "../lib/dates";
 import { groupByWeek } from "../lib/grouping";
+import { EventMeta } from "./EventMeta";
 
 export function EventList({ events, today }: { events: SEvent[]; today: Date }) {
   const buckets = groupByWeek(events, today);
@@ -15,10 +16,7 @@ export function EventList({ events, today }: { events: SEvent[]; today: Date }) 
             <div key={e.id} className="row">
               <span className="when">{fmtDay(e.date)}</span>
               <span className="title">{e.title}</span>
-              <span className="meta">
-                {e.crew} · {e.jobName}
-                {e.time ? ` · ${fmtTime(e.time.start)}–${fmtTime(e.time.end)}` : ""}
-              </span>
+              <EventMeta event={e} />
             </div>
           ))}
         </div>

@@ -23,6 +23,11 @@ export default function SchedulePage() {
   useEffect(() => setToday(new Date()), []);
   const seed = useMemo(() => today && makeSeed(today), [today]);
 
+  function openTab(id: Tab) {
+    setTab(id);
+    window.scrollTo(0, 0); // the tabs are sticky, so this can happen far down a long view
+  }
+
   return (
     <main>
       <header className="app-header">
@@ -30,13 +35,15 @@ export default function SchedulePage() {
         <span className="sub">All jobs · sample data</span>
       </header>
 
-      <nav className="tabs" aria-label="Schedule views">
-        {TABS.map((t) => (
-          <button key={t.id} data-active={tab === t.id} onClick={() => setTab(t.id)}>
-            {t.label}
-          </button>
-        ))}
-      </nav>
+      <div className="tabs-bar">
+        <nav className="tabs" aria-label="Schedule views">
+          {TABS.map((t) => (
+            <button key={t.id} data-active={tab === t.id} onClick={() => openTab(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      </div>
 
       <div className="page">
         {today && seed && (

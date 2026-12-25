@@ -1,12 +1,13 @@
 import { Milestone, SEvent } from "../data/seed";
 import { CrewConflict, findCrewConflicts } from "../lib/conflicts";
-import { fmtDay, fmtDue, fmtTime, isoOf } from "../lib/dates";
+import { fmtDay, fmtDue, isoOf } from "../lib/dates";
 import {
   MILESTONE_WINDOW_DAYS,
   upcomingMilestones,
   upcomingWork,
   WORK_WINDOW_DAYS,
 } from "../lib/lookahead";
+import { EventMeta } from "./EventMeta";
 
 interface Props {
   events: SEvent[];
@@ -67,10 +68,7 @@ function Work({ events, today }: Omit<Props, "milestones">) {
                 {day.events.map((e) => (
                   <div key={e.id} className="ev">
                     <span className="title">{e.title}</span>
-                    <span className="meta">
-                      {e.crew} · {e.jobName}
-                      {e.time ? ` · ${fmtTime(e.time.start)}–${fmtTime(e.time.end)}` : ""}
-                    </span>
+                    <EventMeta event={e} />
                     {otherJobs(e, conflicts).map((job) => (
                       <span key={job} className="chip warn">
                         Also at {job}
