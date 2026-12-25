@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { makeSeed } from "../../data/seed";
 import { Lookahead } from "../../components/Lookahead";
 import { WeekGrid } from "../../components/WeekGrid";
@@ -18,8 +18,10 @@ const TABS: { id: Tab; label: string }[] = [
 
 export default function SchedulePage() {
   const [tab, setTab] = useState<Tab>("lookahead");
-  const today = useMemo(() => new Date(), []);
-  const seed = useMemo(() => makeSeed(today), [today]);
+  // This page is prerendered at build time, so "today" is only known in the browser.
+  const [today, setToday] = useState<Date | null>(null);
+  useEffect(() => setToday(new Date()), []);
+  const seed = useMemo(() => today && makeSeed(today), [today]);
 
   return (
     <main>
@@ -37,12 +39,16 @@ export default function SchedulePage() {
       </nav>
 
       <div className="page">
-        {tab === "lookahead" && (
-          <Lookahead events={seed.events} milestones={seed.milestones} today={today} />
+        {today && seed && (
+          <>
+            {tab === "lookahead" && (
+              <Lookahead events={seed.events} milestones={seed.milestones} today={today} />
+            )}
+            {tab === "week" && <WeekGrid events={seed.events} today={today} />}
+            {tab === "month" && <MonthGrid events={seed.events} today={today} />}
+            {tab === "list" && <EventList events={seed.events} today={today} />}
+          </>
         )}
-        {tab === "week" && <WeekGrid events={seed.events} today={today} />}
-        {tab === "month" && <MonthGrid events={seed.events} today={today} />}
-        {tab === "list" && <EventList events={seed.events} today={today} />}
 
         <p className="footer-note">Sample data only.</p>
       </div>
