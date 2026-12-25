@@ -37,7 +37,9 @@ export default function SchedulePage() {
       </nav>
 
       <div className="page">
-        {tab === "lookahead" && <Lookahead milestones={seed.milestones} today={today} />}
+        {tab === "lookahead" && (
+          <Lookahead events={seed.events} milestones={seed.milestones} today={today} />
+        )}
         {tab === "week" && <WeekGrid events={seed.events} today={today} />}
         {tab === "month" && <MonthGrid events={seed.events} today={today} />}
         {tab === "list" && <EventList events={seed.events} today={today} />}
