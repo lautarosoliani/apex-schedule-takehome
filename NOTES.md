@@ -6,6 +6,9 @@
   critical vulnerabilities (including CVE-2025-66478, remote code execution),
   and this gets deployed to a public preview. Stayed on the 15.5 line to avoid
   a major upgrade.
+- **Weekend bug:** List now shares `startOfWeek` with Week and Month, rather than
+  patching its own copy, so the views can't drift apart again.
+- **Past weeks are hidden in List;** they used to show up under "Later".
 
 ## Would ask you
 

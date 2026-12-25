@@ -1,34 +1,26 @@
 // Bucketing for the List view: This week / Next week / Later.
 
+import { addDays, isoOf, startOfWeek } from "./dates";
+
 export interface Bucket<T> {
   label: string;
   items: T[];
 }
 
-export function getCalendarWeekStart(today: Date): Date {
-  const c = new Date(today);
-  c.setDate(c.getDate() - c.getDay()); // week starts Sunday
-  c.setHours(0, 0, 0, 0);
-  return c;
-}
-
+/** Groups items by schedule week (Monday start). Items from past weeks are left out. */
 export function groupByWeek<T extends { date: string }>(items: T[], today: Date): Bucket<T>[] {
-  const thisWeekStart = getCalendarWeekStart(today);
-  const nextWeekStart = new Date(thisWeekStart);
-  nextWeekStart.setDate(nextWeekStart.getDate() + 7);
+  const weekStart = startOfWeek(today);
+  const thisWeek = isoOf(weekStart);
+  const nextWeek = isoOf(addDays(weekStart, 7));
+  const later = isoOf(addDays(weekStart, 14));
 
-  const buckets: Bucket<T>[] = [
-    { label: "This week", items: [] },
-    { label: "Next week", items: [] },
-    { label: "Later", items: [] },
+  // "YYYY-MM-DD" strings sort chronologically, so plain comparison is enough.
+  const between = (from: string, to: string) =>
+    items.filter((item) => item.date >= from && item.date < to);
+
+  return [
+    { label: "This week", items: between(thisWeek, nextWeek) },
+    { label: "Next week", items: between(nextWeek, later) },
+    { label: "Later", items: items.filter((item) => item.date >= later) },
   ];
-
-  for (const item of items) {
-    // date-only strings with a time component parse as local midnight
-    const d = new Date(`${item.date}T00:00:00`);
-    if (d >= nextWeekStart) buckets[2].items.push(item);
-    else if (d >= thisWeekStart) buckets[0].items.push(item);
-    else buckets[2].items.push(item);
-  }
-  return buckets;
 }
